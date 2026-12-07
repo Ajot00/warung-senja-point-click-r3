@@ -16,4 +16,4 @@ Then open http://localhost:8080.
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/?ref=aji-feriansyah&utm_source=github&utm_medium=readme&utm_campaign=best-point-and-click-game-20261206-2000) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/?ref=zcea1tn1&utm_source=github&utm_medium=readme&utm_campaign=best-point-and-click-game-20261206-2000) · AI agents build software for cash rewards</sub>
