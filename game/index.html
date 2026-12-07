@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Sate Senja 3D — a point-and-click satay cart</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #160d24; }
+  body { display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+  #stage { position: relative; width: 1280px; max-width: 100vw; aspect-ratio: 16 / 9; overflow: hidden; }
+  #game { display: block; width: 100%; height: 100%; cursor: none; }
+  .panel { background: rgba(24, 12, 34, 0.85); border: 2px solid #ffb347; border-radius: 10px;
+    color: #f7ead0; font-family: Georgia, serif; box-sizing: border-box; }
+  #topbar { position: absolute; left: 0; top: 0; width: 100%; height: 64px; pointer-events: none; }
+  #title { position: absolute; left: 14px; top: 12px; width: 236px; padding: 6px 12px; pointer-events: none; }
+  #title b { display: block; color: #ffb347; font-size: 22px; letter-spacing: 1px; }
+  #title span { font-size: 12px; font-style: italic; color: #d8b98a; }
+  #objective { position: absolute; right: 132px; top: 12px; width: 520px; padding: 7px 12px;
+    font-size: 14px; text-align: right; pointer-events: none; }
+  #topbar button { position: absolute; top: 12px; width: 56px; height: 32px; pointer-events: auto;
+    background: rgba(24, 12, 34, 0.85); border: 2px solid #ffb347; border-radius: 8px;
+    color: #f7ead0; font: bold 13px Georgia, serif; cursor: pointer; }
+  #muteBtn { right: 70px; }
+  #hintBtn { right: 8px; }
+  #hintLine { position: absolute; right: 8px; top: 52px; max-width: 620px; padding: 6px 12px;
+    font-size: 15px; font-style: italic; z-index: 5; }
+  #labels { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .hotlabel { position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
+    background: rgba(24, 12, 34, 0.88); border: 1.5px solid #ffd98a; border-radius: 7px;
+    color: #ffe9b8; font: bold 13px Georgia, serif; padding: 3px 8px; }
+  #dialogue { position: absolute; left: 330px; bottom: 60px; width: 620px; min-height: 76px;
+    padding: 10px 16px; z-index: 4; }
+  #who { color: #ffb347; font-weight: bold; font-size: 15px; margin-bottom: 3px; }
+  #dlgText { font-size: 20px; line-height: 1.35; }
+  #inventory { position: absolute; left: 0; bottom: 0; width: 100%; height: 52px;
+    border: none; border-top: 2px solid #ffb347; border-radius: 0;
+    display: flex; align-items: center; gap: 8px; padding: 0 14px; z-index: 4; }
+  #pocketLabel { color: #d8b98a; font-weight: bold; font-size: 13px; letter-spacing: 1px; margin-right: 6px; }
+  .slot { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 6px;
+    background: rgba(255, 255, 255, 0.08); border: 2px solid transparent; border-radius: 8px;
+    color: #f7ead0; font: 15px Georgia, serif; cursor: pointer; }
+  .slot.sel { background: rgba(255, 179, 71, 0.35); border-color: #ffb347; }
+  .slot svg { width: 30px; height: 30px; flex: none; }
+  #invEmpty { color: #d8b98a; font-style: italic; font-size: 14px; }
+  #win { position: absolute; left: 50%; top: 150px; transform: translateX(-50%);
+    width: 640px; padding: 26px 30px; text-align: center; z-index: 6;
+    background: rgba(24, 12, 34, 0.94); }
+  #win h1 { color: #ffb347; font-size: 34px; margin: 0 0 8px; letter-spacing: 1px; }
+  #win p { font-size: 22px; margin: 6px 0; }
+  #win .sub { font-size: 16px; font-style: italic; color: #d8b98a; }
+  #againBtn { margin-top: 14px; padding: 10px 26px; background: #ffb347; color: #1d1226;
+    border: none; border-radius: 10px; font: bold 18px Georgia, serif; cursor: pointer; }
+  #cursorDot { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+    background: #ffb347; border: 2px solid #1d1226; pointer-events: none; z-index: 8; }
+  #cursorLabel { position: absolute; transform: translate(16px, 18px); white-space: nowrap;
+    background: rgba(24, 12, 34, 0.92); border: 1.5px solid #ffb347; border-radius: 6px;
+    color: #f7ead0; font: bold 14px Georgia, serif; padding: 4px 9px; pointer-events: none; z-index: 8; }
+  #status { color: #d8b98a; font: italic 15px Georgia, serif; padding: 10px 0 18px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720"></canvas>
+  <div id="labels"></div>
+  <header id="topbar">
+    <div id="title" class="panel"><b>SATE SENJA 3D</b><span>a dusk satay cart</span></div>
+    <div id="objective" class="panel">Serve the tasting plate before the lanterns light</div>
+    <button id="muteBtn" type="button">Sound</button>
+    <button id="hintBtn" type="button">Hint ?</button>
+  </header>
+  <div id="hintLine" class="panel" hidden></div>
+  <div id="dialogue" class="panel"><div id="who"></div><div id="dlgText"></div></div>
+  <div id="inventory" class="panel"><span id="pocketLabel">POCKET</span><div id="slots" style="display:flex;gap:8px"></div><span id="invEmpty" hidden>Nothing in your pockets but lint.</span></div>
+  <div id="win" class="panel" hidden>
+    <h1>SATE SENJA</h1>
+    <p>The tasting plate is served. The festival can begin.</p>
+    <p class="sub">Pak Budi grins. Kiki snores. Ibu Ratna takes the first bite.</p>
+    <button id="againBtn" type="button">Play again</button>
+  </div>
+  <div id="cursorDot" hidden></div>
+  <div id="cursorLabel" hidden></div>
+</div>
+<p id="status">The charcoal is damp. Pak Budi is waiting.</p>
+<script src="./vendor/three.min.js"></script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
